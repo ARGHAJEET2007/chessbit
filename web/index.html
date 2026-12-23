@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChessBit</title>
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="bar">
+        <h1>ChessBit</h1>
+        <div class="state" role="status">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 2h4v7h5v6h-3v-3H8v3H5V9h5zM5 17h3v5H5zM16 17h3v5h-3z"></path></svg
+          ><span id="status">Ready</span>
+        </div>
+        <button type="button" class="link" id="details">Copy error details</button>
+        <span class="sub">Everything stays on this computer</span
+        ><button type="button" class="btn hist" id="openHistory" aria-haspopup="dialog">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 5v5h5M4.5 10a8 8 0 1 1-.4 4M12 8v4.500l3 2"></path></svg
+          >History
+        </button>
+      </header>
+      <main class="work" id="work">
+        <div class="left">
+          <section class="panel col" id="encodePanel" aria-labelledby="h-encode">
+            <div class="head">
+              <h2 id="h-encode">Encode</h2>
+              <div class="seg" role="group" aria-label="What to encode">
+                <button type="button" id="tabText">Text</button
+                ><button type="button" id="tabImage">Image</button>
+              </div>
+            </div>
+            <div class="field" id="textField">
+              <textarea id="text" aria-label="Your text" placeholder="Type a message"></textarea>
+              <div class="foot">
+                <span class="sub" id="textSize"></span
+                ><button type="button" class="link" id="clearText">Clear</button>
+              </div>
+            </div>
+            <div class="field" id="imageField">
+              <div class="shot">
+                <img id="preview" alt="The image to encode" /><button
+                  type="button"
+                  class="pick"
+                  id="pickImage"
+                >
+                  <span>Choose an image</span><span class="sub">or drop one here</span>
+                </button>
+              </div>
+              <div class="foot" id="imageFoot">
+                <span class="sub one" id="imageSize"></span
+                ><span class="links"
+                  ><button type="button" class="link" id="shrink">Shrink</button
+                  ><button type="button" class="link" id="changeImage">Change</button></span
+                >
+              </div>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div class="pass">
+              <input
+                type="password"
+                id="pass"
+                aria-label="Password, optional"
+                placeholder="Password (optional)"
+                autocomplete="new-password"
+              /><span id="strength"></span
+              ><button type="button" class="link" id="showPass">Show</button>
+            </div>
+            <p class="err" id="encodeError" role="alert"></p>
+            <button type="button" class="btn main" id="encode">Encode to chess</button>
+          </section>
+          <section class="panel col" id="decodePanel" aria-labelledby="h-decode">
+            <div class="head">
+              <h2 id="h-decode">Decode</h2>
+              <div class="seg" role="group" aria-label="What to decode">
+                <button type="button" id="tabScript">Script</button
+                ><button type="button" id="tabFile">File</button>
+              </div>
+            </div>
+            <textarea
+              class="script"
+              id="paste"
+              aria-label="Paste a script"
+              placeholder="Paste a script"
+              spellcheck="false"
+            ></textarea>
+            <p class="sub" id="fileHelp">
+              Drop a zip, board image or moves file here to get the original back.
+            </p>
+            <p class="ok" id="decodeNote" role="status"></p>
+            <input type="file" id="fileInput" accept="image/*,.zip,.moves,.pgn,.txt" hidden />
+            <button type="button" class="btn scan low" id="decode">Decode script</button>
+          </section>
+        </div>
+        <section class="panel stage" aria-label="Board">
+          <div class="head">
+            <h2 class="one" id="title">Board</h2>
+            <button type="button" class="btn" id="download">Download image</button>
+            <div class="seg" role="group" aria-label="What to show">
+              <button type="button" id="tabBoard">Board</button
+              ><button type="button" id="tabOriginal">Original</button>
+            </div>
+          </div>
+          <div class="view">
+            <svg
+              id="board"
+              viewBox="-22 -10 392 392"
+              role="img"
+              aria-label="Chess board with the robot arm over the last move"
+            >
+              <path class="rail" d="M-5 -5V365M365 -5V365M-5 -5H365M-5 365H365" fill="none"></path>
+              <rect class="s-l" width="360" height="360"></rect>
+              <path class="s-d" id="dark"></path>
+              <g id="labels"></g>
+              <rect class="from" id="from" width="41" height="41"></rect>
+              <g class="gx">
+                <path class="beam" d="M0 -5V365"></path>
+                <path class="car" d="M-9 -10H9V-1H-9zM-9 361H9V370H-9z"></path>
+              </g>
+              <g class="gy">
+                <path class="beam" d="M-5 0H365"></path>
+                <path class="car" d="M-10 -9H-1V9H-10zM361 -9H370V9H361z"></path>
+              </g>
+              <g id="men"></g>
+              <g class="gx" id="claw">
+                <g class="gy">
+                  <path
+                    class="claw"
+                    d="M-21 -10V-21H-10M10 -21H21V-10M21 10V21H10M-10 21H-21V10"
+                  ></path>
+                </g>
+              </g>
+            </svg>
+            <img id="picture" alt="The original image" />
+            <div class="words" id="words" tabindex="0"></div>
+            <form class="seal" id="seal">
+              <svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                <path
+                  d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"
+                ></path>
+              </svg>
+              <h2>This game is locked</h2>
+              <div class="pass">
+                <input
+                  type="password"
+                  id="tryPass"
+                  aria-label="Password"
+                  placeholder="Enter the password"
+                  autocomplete="off"
+                />
+              </div>
+              <button type="submit" class="btn main" id="unlock">Unlock</button>
+              <p class="err line" id="sealNote" role="alert"></p>
+            </form>
+          </div>
+          <div class="play" role="group" aria-label="Replay">
+            <button type="button" class="btn" id="first" aria-label="First move">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M5 5h3v14H5zM19 5v14L9 12z"></path>
+              </svg></button
+            ><button type="button" class="btn" id="prev" aria-label="Previous move">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M16 5v14L6 12z"></path>
+              </svg></button
+            ><button type="button" class="btn go" id="toggle">Play</button
+            ><button type="button" class="btn" id="next" aria-label="Next move">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5v14l10-7z"></path>
+              </svg></button
+            ><button type="button" class="btn" id="last" aria-label="Last move">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M16 5h3v14h-3zM5 5v14l10-7z"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+        <section class="panel col" aria-label="Moves">
+          <div class="head">
+            <h2 id="gameTitle">Moves</h2>
+            <div class="links">
+              <button type="button" class="btn mini" id="prevGame" aria-label="Previous game">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M16 5v14L6 12z"></path>
+                </svg></button
+              ><button type="button" class="btn mini" id="nextGame" aria-label="Next game">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5v14l10-7z"></path>
+                </svg></button
+              ><button type="button" class="btn" id="back">Back</button>
+            </div>
+          </div>
+          <p class="line" id="why"></p>
+          <div
+            class="moves"
+            id="moves"
+            tabindex="0"
+            role="region"
+            aria-label="All moves in this game"
+          >
+            <p class="sub empty">Encode something and every move will be listed here.</p>
+            <table>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <textarea
+            class="script"
+            id="script"
+            readonly
+            aria-label="Script"
+            spellcheck="false"
+          ></textarea>
+          <p class="ok line" id="note" role="status"></p>
+          <div class="save" id="save">
+            <button type="button" class="btn" id="saveFirst">Save board image</button
+            ><button type="button" class="btn" id="saveMoves">Save moves</button
+            ><button type="button" class="btn" id="openScript">Open script</button
+            ><button type="button" class="btn" id="openItem">Open folder</button
+            ><button type="button" class="btn main wide" id="saveZip">Save as zip</button>
+          </div>
+          <button type="button" class="btn main" id="copy">Copy script</button>
+        </section>
+      </main>
+      <div class="over" id="over">
+        <button
+          type="button"
+          class="veil"
+          id="veil"
+          tabindex="-1"
+          aria-label="Close history"
+        ></button>
+        <section class="box" role="dialog" aria-modal="true" aria-labelledby="h-hist">
+          <div class="head">
+            <div>
+              <h2 id="h-hist">History</h2>
+              <p class="sub">Click one to load its board</p>
+            </div>
+            <div class="links">
+              <input
+                type="search"
+                class="find"
+                id="find"
+                aria-label="Find by name"
+                placeholder="Find by name"
+              /><button type="button" class="btn" id="closeHistory">Close</button>
+            </div>
+          </div>
+          <div class="cards" id="cards"></div>
+          <div class="head">
+            <div class="links">
+              <span class="sub" id="count"></span
+              ><button type="button" class="link" id="undo">Undo delete</button>
+            </div>
+            <button type="button" class="btn" id="openFolder">Open folder</button>
+          </div>
+        </section>
+      </div>
+      <div class="over" id="setupOver">
+        <div class="veil still"></div>
+        <form
+          class="box name"
+          id="setupForm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="h-setup"
+        >
+          <h2 id="h-setup">Where should ChessBit keep your files?</h2>
+          <p class="sub">Your zips are saved in its “zips” folder.</p>
+          <div class="pass">
+            <input
+              type="text"
+              id="setupFolder"
+              aria-label="Folder"
+              autocomplete="off"
+              spellcheck="false"
+            /><button type="button" class="link" id="browse">Browse</button>
+          </div>
+          <p class="line sub" id="setupNote" role="status"></p>
+          <button type="submit" class="btn main" id="useFolder">Use this folder</button>
+        </form>
+      </div>
+      <div class="over" id="downOver">
+        <button type="button" class="veil" id="downVeil" tabindex="-1" aria-label="Cancel"></button>
+        <section class="box name" role="dialog" aria-modal="true" aria-labelledby="h-down">
+          <h2 id="h-down">Download image</h2>
+          <div class="modes three" role="group" aria-label="Format">
+            <button type="button" class="mode" id="asOriginal">
+              <strong>Original</strong><span class="size" id="asOriginalSize"></span
+              ><span class="sub" id="asOriginalNote"></span></button
+            ><button type="button" class="mode" id="asJpg">
+              <strong>JPG</strong><span class="size" id="asJpgSize"></span
+              ><span class="sub" id="asJpgNote"></span></button
+            ><button type="button" class="mode" id="asPng">
+              <strong>PNG</strong><span class="size" id="asPngSize"></span
+              ><span class="sub" id="asPngNote"></span>
+            </button>
+          </div>
+          <button type="button" class="btn" id="downCancel">Cancel</button>
+        </section>
+      </div>
+      <div class="over" id="zipOver">
+        <button type="button" class="veil" id="zipVeil" tabindex="-1" aria-label="Cancel"></button>
+        <form class="box name" id="zipForm" role="dialog" aria-modal="true" aria-labelledby="h-zip">
+          <h2 id="h-zip">Name your zip</h2>
+          <div class="pass">
+            <input
+              type="text"
+              id="zipName"
+              aria-label="Zip name"
+              maxlength="60"
+              autocomplete="off"
+              spellcheck="false"
+            /><span class="sub ext">.zip</span>
+          </div>
+          <div class="modes" id="zipModes" role="group" aria-label="Size">
+            <button type="button" class="mode" id="modeSmall">
+              <strong>Small</strong><span class="size" id="smallSize"></span
+              ><span class="sub" id="smallNote"></span></button
+            ><button type="button" class="mode" id="modeExact">
+              <strong>Exact</strong><span class="size" id="exactSize"></span
+              ><span class="sub" id="exactNote"></span>
+            </button>
+          </div>
+          <p class="sub" id="zipNote"></p>
+          <div class="save">
+            <button type="button" class="btn" id="zipCancel">Cancel</button
+            ><button type="submit" class="btn main" id="zipCreate">Create zip</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
