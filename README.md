@@ -1,6 +1,6 @@
 # ChessBit
 
-Hide text or an image inside legal chess games, then get it back exactly.
+Hide text or an image inside legal chess games, then get it back.
 
 ![ChessBit](screenshot.png)
 
@@ -88,7 +88,9 @@ The program runs only on your computer and sends nothing out. Passwords use PBKD
 | `web/` | The window |
 | `launcher/` | Source of `chessbit.exe` |
 
-The font is Chakra Petch, under the [SIL Open Font License](web/fonts/OFL.txt).
+## License
+
+The code is under the [MIT License](LICENSE). The font is Chakra Petch, under the [SIL Open Font License](web/fonts/OFL.txt).
 
 ## Author
 
