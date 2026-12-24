@@ -61,11 +61,13 @@
                 >
                   <span>Choose an image</span><span class="sub">or drop one here</span>
                 </button>
+                <button type="button" class="btn" id="openCamera">Use camera</button>
               </div>
               <div class="foot" id="imageFoot">
                 <span class="sub one" id="imageSize"></span
                 ><span class="links"
                   ><button type="button" class="link" id="shrink">Shrink</button
+                  ><button type="button" class="link" id="againCamera">Camera</button
                   ><button type="button" class="link" id="changeImage">Change</button></span
                 >
               </div>
@@ -347,6 +349,33 @@
           </div>
           <button type="button" class="btn" id="downCancel">Cancel</button>
         </section>
+      </div>
+      <div class="over" id="camOver">
+        <button type="button" class="veil" id="camVeil" tabindex="-1" aria-label="Cancel"></button>
+        <form
+          class="box name camera"
+          id="camForm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="h-cam"
+        >
+          <h2 id="h-cam">Take a photo</h2>
+          <div class="lens">
+            <video id="camLive" muted playsinline aria-label="Live camera view"></video>
+            <img id="camShot" alt="The photo you took" />
+            <span id="camCount" role="status"></span>
+            <p id="camNote" role="status"></p>
+          </div>
+          <div class="camrow">
+            <label><select id="camPick" aria-label="Camera"></select></label>
+            <button type="button" class="btn" id="camTimer">3-second timer</button>
+          </div>
+          <div class="camrow ends">
+            <button type="button" class="btn" id="camCancel">Cancel</button>
+            <button type="button" class="btn" id="camAgain">Retake</button>
+            <button type="submit" class="btn main" id="camGo">Capture</button>
+          </div>
+        </form>
       </div>
       <div class="over" id="zipOver">
         <button type="button" class="veil" id="zipVeil" tabindex="-1" aria-label="Cancel"></button>

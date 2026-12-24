@@ -33,6 +33,7 @@ go build -ldflags "-s -w -H=windowsgui" -o ../chessbit.exe .
 ## Use it
 
 - **Encode:** type text or choose an image, then watch the moves play. Save the board image, the moves or a zip, or copy the script.
+- **Camera:** in **Image**, press **Use camera** to take a photo and encode it. The camera turns off as soon as you capture or close it. Your browser asks for permission the first time.
 - **Image zips:** encoding an image asks for a name and puts all its games in one zip. **Small** converts the image to WebP first, so the zip is usually smaller than your image, but it is not an exact copy. **Exact** keeps every byte and is about 1.4 times the size.
 - **Decode:** paste a script, or open a zip, a board image or a `.pgn` file.
 - **Password:** optional. If you forget it, the data cannot be recovered.

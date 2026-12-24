@@ -1,4 +1,5 @@
 import { DARK, START, boardPicture, drawMen, svg, unpack, xy } from './board.js';
+import { closeCamera, startCamera, takePhoto, toggleTimer } from './camera.js';
 import { lock, strength, unlock } from './lock.js';
 
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
@@ -700,6 +701,7 @@ function render() {
   $('textSize').textContent = bytes ? `${size(bytes)}, ${guess(bytes, '')}` : '0 bytes';
   show('preview', S.image);
   show('pickImage', !S.image);
+  show('openCamera', !S.image);
   show('imageFoot', S.image);
   show('shrink', S.image && S.image.blob.size > 100000);
   if (S.image) {
@@ -861,6 +863,42 @@ on(
   'change',
 );
 on('shrink', shrink);
+const leaveCamera = () => {
+  closeCamera();
+  closeDialog('camOver', S.image ? 'encode' : 'openCamera');
+};
+for (const id of ['openCamera', 'againCamera'])
+  on(id, () => {
+    if (S.busy) return;
+    if (S.playing) stop();
+    render();
+    encodeFail('');
+    openDialog('camOver');
+    $('camCancel').focus();
+    startCamera();
+  });
+for (const id of ['camCancel', 'camVeil']) on(id, leaveCamera);
+on('camAgain', () => startCamera($('camPick').value));
+on('camPick', () => startCamera($('camPick').value), 'change');
+on('camTimer', toggleTimer);
+on(
+  'camForm',
+  (e) => {
+    e.preventDefault();
+    const photo = takePhoto();
+    if (!photo) return;
+    setImage(photo);
+    leaveCamera();
+  },
+  'submit',
+);
+on(
+  'camOver',
+  (e) => {
+    if (e.key === 'Escape') leaveCamera();
+  },
+  'keydown',
+);
 on('encode', encode);
 on('tabScript', () => {
   S.dtab = 'script';
@@ -1073,6 +1111,7 @@ $('over').hidden = true;
 $('zipOver').hidden = true;
 $('setupOver').hidden = true;
 $('downOver').hidden = true;
+$('camOver').hidden = true;
 render();
 stayAlive();
 

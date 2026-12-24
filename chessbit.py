@@ -20,6 +20,7 @@ from codec import IMAGE, LOCKED, MAX_DATA, ChessBitError, cut, from_file, make_g
 from codec import to_pgn, unpack
 from store import Store, safe_name
 
+PORT = 47821
 MAX_UPLOAD = 80_000_000
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {
@@ -56,6 +57,12 @@ def problem(error):
     return {"error": f"That did not work: {reason}", "details": f"{system}\n{''.join(lines)}"}
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
+
+
 class App:
     def __init__(self):
         self.store = None
@@ -66,8 +73,10 @@ class App:
         self.opened = False
         self.count_lock = threading.Lock()
         self.work_lock = threading.Lock()
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.server.daemon_threads = True
+        try:
+            self.server = Server(("127.0.0.1", PORT), Handler)
+        except OSError:
+            self.server = Server(("127.0.0.1", 0), Handler)
         self.server.app = self
         self.port = self.server.server_address[1]
         self.url = f"http://127.0.0.1:{self.port}/?t={self.token}"
